@@ -109,6 +109,28 @@ rundelta compare --fail-on-change --max-slowdown 20 --html check.html
 
 Use a deterministic command for output checks. Timestamps and random progress messages also count as differences.
 
+### Try a failing output check
+
+Run these commands in a temporary directory with runDelta installed.
+The name `demo` keeps the default baseline untouched.
+
+```sh
+rundelta record --name demo -- python -c "print(1)"
+rundelta compare --name demo --fail-on-change
+rundelta compare --name demo --fail-on-change -- python -c "print(2)"
+```
+
+The first comparison replays the recorded command. Its output still matches,
+so runDelta exits 0. The second command prints `2` instead of `1`. Python
+exits successfully, but `--fail-on-change` makes runDelta exit 1 because
+stdout changed. Check the status immediately after each comparison with
+`echo $?` in Bash or `$LASTEXITCODE` in PowerShell.
+
+Comparing leaves the original output in `demo`. Run the first comparison
+again and it should still pass.
+
+### Exit codes
+
 | Condition | Exit status |
 | --- | --- |
 | Successful command and all enabled checks pass | 0 |
